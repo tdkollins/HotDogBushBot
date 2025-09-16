@@ -3,6 +3,7 @@ import numpy as np
 import mss
 import pygetwindow as gw
 import ctypes
+import win32gui
 
 
 class Action:
@@ -15,59 +16,57 @@ class Action:
         if not windows:
             raise ValueError(f"No window found with title {window_title}")
         window = windows[0]
-
+        self.window = window
         window.activate()
 
-        self.x, self.y = window.left, window.top
-        self.width, self.height = window.width, window.height
-        self.window = window
+        # Get the window area (excluding title bar and borders)
+        hwnd = window._hWnd
+        left, top, right, bottom = win32gui.GetClientRect(hwnd)
+        left, top = win32gui.ClientToScreen(hwnd, (left, top))
+        right, bottom = win32gui.ClientToScreen(hwnd, (right, bottom))
+
+        self.x, self.y = left, top
+        self.width, self.height = right - left, bottom - top
+
+        # Set game offsets
+        _, coordinates = self.getCroppedGame(self.screenshot())
+        self.game_x = self.x + coordinates[0]
+        self.game_y = self.y + coordinates[1]
+        self.game_width = coordinates[2] - coordinates[0]
+        self.game_height = coordinates[3] - coordinates[1]
 
         if debug:
             print(
-                f"Window position: ({self.x}, {self.y}), size: ({self.width}, {self.height})"
+                f"Client area position: ({self.x}, {self.y}), size: ({self.width}, {self.height})"
             )
 
-    def windowOffset(self, w, h):
-        ow, oh = 0, 0
-        if h / w < self.ratio:
-            xr = h / self.ratio
-            ow = (w - xr) / 2
-        elif h / w > self.ratio:
-            yr = w * self.ratio
-            oh = (yr - h) / -2
-        return (int(ow), int(oh))
-
-    def adjustedWindowSize(self, w, h):
-        aw, ah = w, h
-        if h / w < self.ratio:
-            aw = h / self.ratio
-        elif h / w > self.ratio:
-            ah = w * self.ratio
-        return (int(aw), int(ah))
-
-    def click(self, coordinates, click=True):
+    def clickInGameCoordinates(self, coordinates, click=True):
         x, y = coordinates
-        offset_w, offset_h = self.windowOffset(self.width, self.height)
-        game_w, game_h = self.adjustedWindowSize(self.width, self.height)
-        mx = int(self.x + ((game_w * x) + offset_w))
-        my = int(self.y + ((game_h * y) + offset_h))
+        ox, oy = x + self.game_x, y + self.game_y
         if self.debug:
-            print(f"Moving to {mx}", f"Moving to {my}")
-        ctypes.windll.user32.SetCursorPos(mx, my)
+            print(f"Moving to absolute coordinates: {ox, oy}")
+            print(f"Moving to game coordinates: {x, y}")
+        ctypes.windll.user32.SetCursorPos(ox, oy)
         if click:
             ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)
             ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)
 
-    def screenshot(self, crop_title_bar=False):
-        x, y, w, h = self.x, self.y, self.width, self.height
+    def clickInGameRelative(self, relative, click=True):
+        x, y = relative
+        if 0 >= x > 1 or 0 >= y > 1:
+            raise ValueError(f"Relative coordinates should be between 0 to 1")
+        rx = self.game_x + int(x * self.game_width)
+        ry = self.game_y + int(y * self.game_height)
+        if self.debug:
+            print(f"Moving to absolute coordinates: {rx, ry}")
+            print(f"Moving to relative location: {x, y}")
+        ctypes.windll.user32.SetCursorPos(rx, ry)
+        if click:
+            ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)
+            ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)
 
-        if crop_title_bar:
-            title_bar_height = 50
-            border_width = 5
-            x += border_width
-            y += title_bar_height
-            w -= 2 * border_width
-            h -= title_bar_height + border_width
+    def screenshot(self):
+        x, y, w, h = self.x, self.y, self.width, self.height
 
         bbox = {"top": y, "left": x, "width": w, "height": h}
 
@@ -77,3 +76,55 @@ class Action:
             img = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
         return img
+    def getCroppedGame(
+        self,
+        image,
+        darkness_threshold=10,
+    ):
+        """
+        Crop black bars out of image on all sides.
+
+        Args:
+            - image (np.ndarray) - BGR/BGRA Image.
+            - darkness_threshold (int) - Darkness of black borders (defualt 10).
+
+        Returns:
+            - cropped - (np.ndarray) Cropped game area.
+            - bbox (tuple) - bounding box coorindates of cropped image (x0, y0, x1, y1).
+        """
+        gray = (
+            cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+            if image.shape[2] == 3
+            else cv2.cvtColor(image, cv2.COLOR_BGRA2GRAY)
+        )
+        h, w = gray.shape
+
+        x0, x1 = 0, w
+        y0, y1 = 0, h
+
+        # --- BLACK BARS DETECTION ON ALL SIDES ---
+        # Top
+        for row in range(h):
+            if np.mean(gray[row, :]) > darkness_threshold:
+                y0 = row
+                break
+        # Bottom
+        for row in range(h - 1, -1, -1):
+            if np.mean(gray[row, :]) > darkness_threshold:
+                y1 = row + 1
+                break
+        # Left
+        for col in range(w):
+            if np.mean(gray[:, col]) > darkness_threshold:
+                x0 = col
+                break
+        # Right
+        for col in range(w - 1, -1, -1):
+            if np.mean(gray[:, col]) > darkness_threshold:
+                x1 = col + 1
+                break
+
+        # Crop
+        cropped = image[y0:y1, x0:x1]
+
+        return cropped, (x0, y0, x1, y1)
