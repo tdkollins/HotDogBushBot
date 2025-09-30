@@ -29,7 +29,8 @@ class Action:
         self.width, self.height = right - left, bottom - top
 
         # Set game offsets
-        _, coordinates = self.getCroppedGame(self.screenshot())
+        self.screenshot = self.takeScreenshot()
+        self.game_image, coordinates = self._getCroppedGame(self.screenshot)
         self.game_x = self.x + coordinates[0]
         self.game_y = self.y + coordinates[1]
         self.game_width = coordinates[2] - coordinates[0]
@@ -65,7 +66,7 @@ class Action:
             ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)
             ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)
 
-    def screenshot(self):
+    def takeScreenshot(self):
         x, y, w, h = self.x, self.y, self.width, self.height
 
         bbox = {"top": y, "left": x, "width": w, "height": h}
@@ -76,7 +77,71 @@ class Action:
             img = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
         return img
-    def getCroppedGame(
+
+    def locate(
+        self,
+        template_image,
+        source_image,
+        threshold=0.8,
+        region=None,
+        color_filter=None,
+    ):
+        def getRegion(image, region, debug):
+            rx, ry, rx2, ry2 = region
+            roi = image[int(ry * sh) : int(ry2 * sh), int(rx * sw) : int(rx2 * sw)]
+            # Draw rectangle around region for debugging
+            if debug:
+                cv2.rectangle(
+                    source_image_copy,
+                    (int(rx * sw), int(ry * sh)),
+                    (int(rx2 * sw), int(ry2 * sh)),
+                    (0, 255, 0),
+                    1,
+                )
+            return roi
+
+        h, w = template_image.shape[:2]
+        sh, sw = source_image.shape[:2]
+        roi = source_image
+
+        if color_filter:
+            lower, upper = color_filter
+            source_mask = cv2.inRange(
+                source_image, np.array(lower[::-1]), np.array(upper[::-1])
+            )
+            source_image = cv2.bitwise_and(source_image, source_image, mask=source_mask)
+
+            template_mask = cv2.inRange(
+                template_image, np.array(lower[::-1]), np.array(upper[::-1])
+            )
+            template_image = cv2.bitwise_and(
+                template_image, template_image, mask=template_mask
+            )
+
+        if region:
+            roi = getRegion(source_image, region, False)
+
+        result = cv2.matchTemplate(roi, template_image, cv2.TM_CCOEFF_NORMED)
+        _, max_val, _, max_loc = cv2.minMaxLoc(result)
+        if max_val < threshold:
+            return None
+
+        top_left = max_loc
+        cx = top_left[0] + w // 2
+        cy = top_left[1] + h // 2
+
+        if self.debug:
+            # Draw debug elements on copy of orignal image
+            source_image_copy = source_image.copy()
+            roi_copy = source_image_copy
+            if region:
+                roi_copy = getRegion(source_image_copy, region, True)
+            cv2.circle(roi_copy, (cx, cy), radius=5, color=(0, 255, 0), thickness=-1)
+            self._showImage(source_image_copy)
+
+        return (cx, cy)
+
+    def _getCroppedGame(
         self,
         image,
         darkness_threshold=10,
@@ -128,3 +193,8 @@ class Action:
         cropped = image[y0:y1, x0:x1]
 
         return cropped, (x0, y0, x1, y1)
+
+    def _showImage(self, image):
+        cv2.imshow("image", image)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
