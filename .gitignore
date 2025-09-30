@@ -1,2 +1,5 @@
 # Ignore build and cache folders
 __pycache__/
+
+# Ignore temp
+temp.py
