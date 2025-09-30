@@ -32,6 +32,10 @@ class Regions(Enum):
 
 class FoodImagePaths(Enum):
     image_path = "images"
+    hotdog = f"{image_path}/hotdog.png"
     hotdog_ketchup = f"{image_path}/hotdog_ketchup.png"
-    hotdog_no_ketchup = f"{image_path}/hotdog_no_ketchup.png"
-    foods = [hotdog_ketchup, hotdog_no_ketchup]
+
+
+class FoodColorFilters(Enum):
+    hotdog = ((189, 90, 40), (249, 214, 126))
+    hotdog_ketchup = ((253, 66, 19), (260, 70, 20))
