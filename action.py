@@ -82,10 +82,27 @@ class Action:
         self,
         template_image,
         source_image,
-        threshold=0.8,
+        threshold=0.5,
         region=None,
         color_filter=None,
+        return_source_coordinate=False,
     ):
+        """
+        Returns the coordinate of the first found match of either the source image or the region.
+
+        Args:
+            - template_image (np.ndarray) - BGR/BGRA Image.
+            - source_image (np.ndarray) - BGR/BGRA Image.
+            - threshold (int) - Matching threshold.
+            - region (bbox) - Bounding box given as ratios of source image (x0, y0, x1, y1). 0 <= x0, y0, x1, y1 <= 1.
+            - color_filter (tuple[tuple[int, int, int], tuple[int, int, int]]) - RGB values (0-255) (lower_RGB, upper_RGB).
+            - return_source_coordinate (bool) - Returns the coordinate of the match relative to the source image.
+
+        Returns:
+            - coordinate (tuple[x, y]) - coordinate of the first found match relative to either the source image or the region (x, y).
+        """
+
+        # Get region of image
         def getRegion(image, region, debug):
             rx, ry, rx2, ry2 = region
             roi = image[int(ry * sh) : int(ry2 * sh), int(rx * sw) : int(rx2 * sw)]
@@ -100,7 +117,18 @@ class Action:
                 )
             return roi
 
-        h, w = template_image.shape[:2]
+        # Shrink the template image to match the source image for template matching
+        def shrinkTemplate(source_img, template_img):
+            sh, sw = source_img.shape[:2]
+            th, tw = template_img.shape[:2]
+            t_ratio = th / tw
+            if th > sh:
+                template_img = cv2.resize(template_img, (int(sh / t_ratio), sh))
+            if tw > sw:
+                template_img = cv2.resize(template_img, (sw, int(sw / t_ratio)))
+            return template_img
+
+        th, tw = template_image.shape[:2]
         sh, sw = source_image.shape[:2]
         roi = source_image
 
@@ -121,14 +149,18 @@ class Action:
         if region:
             roi = getRegion(source_image, region, False)
 
+        roi_h, roi_w = roi.shape[:2]
+        if roi_h < th or roi_w < tw:
+            template_image = shrinkTemplate(roi, template_image)
+
         result = cv2.matchTemplate(roi, template_image, cv2.TM_CCOEFF_NORMED)
         _, max_val, _, max_loc = cv2.minMaxLoc(result)
         if max_val < threshold:
             return None
 
         top_left = max_loc
-        cx = top_left[0] + w // 2
-        cy = top_left[1] + h // 2
+        cx = top_left[0] + tw // 2
+        cy = top_left[1] + th // 2
 
         if self.debug:
             # Draw debug elements on copy of orignal image
@@ -138,6 +170,10 @@ class Action:
                 roi_copy = getRegion(source_image_copy, region, True)
             cv2.circle(roi_copy, (cx, cy), radius=5, color=(0, 255, 0), thickness=-1)
             self._showImage(source_image_copy)
+
+        if return_source_coordinate:
+            rx, ry, _, _ = region
+            cx, cy = (int(sw * rx) + cx, int(sh * ry) + cy)
 
         return (cx, cy)
 
@@ -194,7 +230,7 @@ class Action:
 
         return cropped, (x0, y0, x1, y1)
 
-    def _showImage(self, image):
-        cv2.imshow("image", image)
+    def _showImage(self, image, name="image"):
+        cv2.imshow(name, image)
         cv2.waitKey(0)
         cv2.destroyAllWindows()
