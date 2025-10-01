@@ -135,18 +135,20 @@ class Action:
         """
 
         # Get region of image
-        def getRegion(image, region, debug):
+        def getRegion(image, region):
             rx, ry, rx2, ry2 = region
             roi = image[int(ry * sh) : int(ry2 * sh), int(rx * sw) : int(rx2 * sw)]
             # Draw rectangle around region for debugging
-            if debug:
+            if self.debug == DebugLevel.verbose:
+                image_copy = image.copy()
                 cv2.rectangle(
-                    source_image_copy,
+                    image_copy,
                     (int(rx * sw), int(ry * sh)),
                     (int(rx2 * sw), int(ry2 * sh)),
                     (0, 255, 0),
                     1,
                 )
+                self._showImage(image_copy, "region")
             return roi
 
         # Shrink the template image to match the source image for template matching
@@ -179,7 +181,7 @@ class Action:
             )
 
         if region:
-            roi = getRegion(source_image, region, False)
+            roi = getRegion(source_image, region)
 
         roi_h, roi_w = roi.shape[:2]
         if roi_h < th or roi_w < tw:
@@ -203,12 +205,14 @@ class Action:
             source_image_copy = source_image.copy()
             roi_copy = source_image_copy
             if region:
-                roi_copy = getRegion(source_image_copy, region, True)
-            cv2.circle(roi_copy, (cx, cy), radius=5, color=(0, 255, 0), thickness=-1)
+                roi_copy = getRegion(source_image_copy, region)
             print(f"Match found! (matching val: {max_val} > threshold: {threshold})")
-        if self.debug == DebugLevel.verbose:
-            self._showImage(source_image_copy)
-            self._showImage(template_image)
+            if self.debug == DebugLevel.verbose:
+                cv2.circle(
+                    roi_copy, (cx, cy), radius=5, color=(0, 255, 0), thickness=-1
+                )
+                self._showImage(source_image_copy)
+                self._showImage(template_image)
 
         if return_source_coordinate:
             rx, ry, _, _ = region

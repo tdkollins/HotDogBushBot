@@ -1,4 +1,4 @@
-from constants import DebugLevel, Regions, FoodImagePaths, FoodColorFilters
+from constants import DebugLevel, Regions, ImagePaths, ColorFilters
 from action import Action
 import cv2
 
@@ -24,8 +24,8 @@ class Order:
         return self.orders
 
     def _locateHotdogs(self):
-        hotdog = cv2.imread(FoodImagePaths.hotdog.value)
-        ketchup = cv2.imread(FoodImagePaths.hotdog_ketchup.value)
+        hotdog = cv2.imread(ImagePaths.hotdog.value)
+        ketchup = cv2.imread(ImagePaths.hotdog_ketchup.value)
 
         for i, c in enumerate(self.customerRegions):
             hasKetchup, hasMustard, hasOnion = False, False, False
@@ -33,7 +33,7 @@ class Order:
                 hotdog,
                 self.action.game_image,
                 region=c,
-                color_filter=(FoodColorFilters.hotdog.value),
+                color_filter=(ColorFilters.hotdog.value),
             ):
                 continue
 
@@ -42,7 +42,7 @@ class Order:
                 ketchup,
                 self.action.game_image,
                 region=c,
-                color_filter=(FoodColorFilters.hotdog_ketchup.value),
+                color_filter=(ColorFilters.hotdog_ketchup.value),
             ):
                 hasKetchup = True
 

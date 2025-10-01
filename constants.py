@@ -30,18 +30,22 @@ class Regions(Enum):
     hotdog_grill = (0.82, 0.53, 0.99, 0.78)
     pan1 = ()
     pan2 = ()
+    money_counter = (0, 0.46, 1, 0.53)
 
 
 class Locations(Enum):
     customers = [(0.11, 0.3), (0.31, 0.3), (0.51, 0.3), (0.71, 0.3), (0.91, 0.3)]
+    ketchup = (0.02, 0.5)
 
 
-class FoodImagePaths(Enum):
+class ImagePaths(Enum):
     image_path = "images"
+    money = f"{image_path}/money.png"
     hotdog = f"{image_path}/hotdog.png"
     hotdog_ketchup = f"{image_path}/hotdog_ketchup.png"
 
 
-class FoodColorFilters(Enum):
+class ColorFilters(Enum):
+    money = ((200, 200, 200), (204, 204, 204))
     hotdog = ((189, 90, 40), (249, 214, 126))
     hotdog_ketchup = ((253, 66, 19), (260, 70, 20))
