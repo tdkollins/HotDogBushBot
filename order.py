@@ -3,7 +3,7 @@ from action import Action
 import cv2
 
 
-class Orders:
+class Order:
     def __init__(self, debug=DebugLevel.none):
         self.debug = debug
         self.orders = {
