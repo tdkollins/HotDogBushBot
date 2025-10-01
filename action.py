@@ -269,6 +269,9 @@ class Action:
 
         return cropped, (x0, y0, x1, y1)
 
+    def takeGameScreenshot(self):
+        return self._getCroppedGame(self.takeScreenshot())[0]
+
     def _showImage(self, image, name="image"):
         cv2.imshow(name, image)
         cv2.waitKey(0)

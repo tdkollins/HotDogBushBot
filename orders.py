@@ -1,10 +1,11 @@
-from constants import BotConstants, Regions, FoodImagePaths, FoodColorFilters
+from constants import DebugLevel, Regions, FoodImagePaths, FoodColorFilters
 from action import Action
 import cv2
 
 
 class Orders:
-    def __init__(self):
+    def __init__(self, debug=DebugLevel.none):
+        self.debug = debug
         self.orders = {
             "customer1": [],
             "customer2": [],
@@ -12,17 +13,17 @@ class Orders:
             "customer4": [],
             "customer5": [],
         }
-        self.customerRegions = Regions.customers.value
-        self.action = Action(BotConstants.game_window_title.value, debug=False)
+        self.customerRegions = Regions.customers_order.value
+        self.action = Action(debug=self.debug)
 
     def getOrders(self):
         """
         Loop thru all customers and return a list of orders of each customer
         """
-        self.locateHotdogs()
+        self._locateHotdogs()
         return self.orders
 
-    def locateHotdogs(self):
+    def _locateHotdogs(self):
         hotdog = cv2.imread(FoodImagePaths.hotdog.value)
         ketchup = cv2.imread(FoodImagePaths.hotdog_ketchup.value)
 

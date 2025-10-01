@@ -14,26 +14,26 @@ class DebugLevel(Enum):
 class HotDog(Enum):
     raw_dog_location = (0.9, 0.85)
     bun_location = (0.35, 0.85)
-    cooked_dog_rgbs = ((216, 116, 81), (240, 140, 100))
+    bun_prep_locations = [(0.34, 0.65), (0.39, 0.65), (0.45, 0.65)]
+    cooked_dog_rgbs = ((170, 100, 20), (222, 115, 78))
     cooked_dog_image_path = "images/cooked_dog.png"
 
 
 class Regions(Enum):
-    customer1 = (0, 0, 0.2, 0.2)
-    customer2 = (0.2, 0, 0.4, 0.2)
-    customer3 = (0.4, 0, 0.6, 0.2)
-    customer4 = (0.6, 0, 0.8, 0.2)
-    customer5 = (0.8, 0, 1, 0.2)
-    customers = [
-        customer1,
-        customer2,
-        customer3,
-        customer4,
-        customer5,
+    customers_order = [
+        (0, 0, 0.2, 0.2),
+        (0.2, 0, 0.4, 0.2),
+        (0.4, 0, 0.6, 0.2),
+        (0.6, 0, 0.8, 0.2),
+        (0.8, 0, 1, 0.2),
     ]
-    grill = (0.75, 0.55, 0.9, 0.78)
+    hotdog_grill = (0.82, 0.53, 0.99, 0.78)
     pan1 = ()
     pan2 = ()
+
+
+class Locations(Enum):
+    customers = [(0.11, 0.3), (0.31, 0.3), (0.51, 0.3), (0.71, 0.3), (0.91, 0.3)]
 
 
 class FoodImagePaths(Enum):
