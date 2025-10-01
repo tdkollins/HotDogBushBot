@@ -1,13 +1,20 @@
+from constants import BotConstants, DebugLevel
 import cv2
 import numpy as np
 import mss
 import pygetwindow as gw
 import ctypes
 import win32gui
+import time
 
 
 class Action:
-    def __init__(self, window_title, ratio=0.7, debug=False):
+    def __init__(
+        self,
+        window_title=BotConstants.game_window_title.value,
+        ratio=0.7,
+        debug=DebugLevel.none,
+    ):
         self.debug = debug
         self.ratio = ratio
         self.window_title = window_title
@@ -16,11 +23,23 @@ class Action:
         if not windows:
             raise ValueError(f"No window found with title {window_title}")
         window = windows[0]
+        hwnd = window._hWnd
         self.window = window
         window.activate()
+        max_retries = 10
+        retries = 0
+        while True:
+            fg_hwnd = win32gui.GetForegroundWindow()
+            if not fg_hwnd == hwnd and retries < max_retries:
+                print("retrying")
+                retries += 1
+                time.sleep(0.1)
+            else:
+                break
+            if retries == max_retries:
+                raise ValueError(f"Can't get game window into focus")
 
         # Get the window area (excluding title bar and borders)
-        hwnd = window._hWnd
         left, top, right, bottom = win32gui.GetClientRect(hwnd)
         left, top = win32gui.ClientToScreen(hwnd, (left, top))
         right, bottom = win32gui.ClientToScreen(hwnd, (right, bottom))
@@ -36,21 +55,29 @@ class Action:
         self.game_width = coordinates[2] - coordinates[0]
         self.game_height = coordinates[3] - coordinates[1]
 
-        if debug:
+        if self.debug in (DebugLevel.normal, DebugLevel.verbose):
             print(
                 f"Client area position: ({self.x}, {self.y}), size: ({self.width}, {self.height})"
             )
+        if self.debug == DebugLevel.verbose:
+            self._showImage(self.screenshot, "screenshot")
+            self._showImage(self.game_image, "game_image")
 
     def clickInGameCoordinates(self, coordinates, click=True):
         x, y = coordinates
         ox, oy = x + self.game_x, y + self.game_y
-        if self.debug:
+        if self.debug in (DebugLevel.normal, DebugLevel.verbose):
             print(f"Moving to absolute coordinates: {ox, oy}")
             print(f"Moving to game coordinates: {x, y}")
         ctypes.windll.user32.SetCursorPos(ox, oy)
+        time.sleep(0.05)
         if click:
             ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)
             ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)
+            if self.debug in (DebugLevel.normal, DebugLevel.verbose):
+                print(
+                    f"Clicked. Game coordinates: {x, y}. Absolute coordinates: {ox, oy}"
+                )
 
     def clickInGameRelative(self, relative, click=True):
         x, y = relative
@@ -58,13 +85,18 @@ class Action:
             raise ValueError(f"Relative coordinates should be between 0 to 1")
         rx = self.game_x + int(x * self.game_width)
         ry = self.game_y + int(y * self.game_height)
-        if self.debug:
+        if self.debug in (DebugLevel.normal, DebugLevel.verbose):
             print(f"Moving to absolute coordinates: {rx, ry}")
             print(f"Moving to relative location: {x, y}")
         ctypes.windll.user32.SetCursorPos(rx, ry)
+        time.sleep(0.05)
         if click:
             ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)
             ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)
+            if self.debug in (DebugLevel.normal, DebugLevel.verbose):
+                print(
+                    f"Clicked. Game coordinates: {x, y}. Absolute coordinates: {rx, ry}"
+                )
 
     def takeScreenshot(self):
         x, y, w, h = self.x, self.y, self.width, self.height
@@ -156,7 +188,7 @@ class Action:
         result = cv2.matchTemplate(roi, template_image, cv2.TM_CCOEFF_NORMED)
         _, max_val, _, max_loc = cv2.minMaxLoc(result)
         if max_val < threshold:
-            if self.debug:
+            if self.debug == DebugLevel.normal:
                 print(
                     f"No match found (matching val: {max_val} < threshold: {threshold})"
                 )
@@ -166,14 +198,17 @@ class Action:
         cx = top_left[0] + tw // 2
         cy = top_left[1] + th // 2
 
-        if self.debug:
+        if self.debug in (DebugLevel.normal, DebugLevel.verbose):
             # Draw debug elements on copy of orignal image
             source_image_copy = source_image.copy()
             roi_copy = source_image_copy
             if region:
                 roi_copy = getRegion(source_image_copy, region, True)
             cv2.circle(roi_copy, (cx, cy), radius=5, color=(0, 255, 0), thickness=-1)
+            print(f"Match found! (matching val: {max_val} > threshold: {threshold})")
+        if self.debug == DebugLevel.verbose:
             self._showImage(source_image_copy)
+            self._showImage(template_image)
 
         if return_source_coordinate:
             rx, ry, _, _ = region

@@ -5,6 +5,12 @@ class BotConstants(Enum):
     game_window_title = "Adobe Flash Player 32"
 
 
+class DebugLevel(Enum):
+    verbose = "verbose"
+    normal = "normal"
+    none = "none"
+
+
 class HotDog(Enum):
     raw_dog_location = (0.9, 0.85)
     bun_location = (0.35, 0.85)
