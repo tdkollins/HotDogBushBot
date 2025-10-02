@@ -190,7 +190,7 @@ class Action:
         result = cv2.matchTemplate(roi, template_image, cv2.TM_CCOEFF_NORMED)
         _, max_val, _, max_loc = cv2.minMaxLoc(result)
         if max_val < threshold:
-            if self.debug == DebugLevel.normal:
+            if self.debug in (DebugLevel.normal, DebugLevel.verbose):
                 print(
                     f"No match found (matching val: {max_val} < threshold: {threshold})"
                 )
