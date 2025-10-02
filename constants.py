@@ -16,7 +16,10 @@ class HotDog(Enum):
     bun_location = (0.35, 0.85)
     bun_prep_locations = [(0.34, 0.65), (0.39, 0.65), (0.45, 0.65)]
     cooked_dog_rgbs = ((170, 100, 20), (222, 115, 78))
-    cooked_dog_image_path = "images/cooked_dog.png"
+
+
+class Burger(Enum):
+    raw_patty_location = (0.75, 0.85)
 
 
 class Regions(Enum):
@@ -36,6 +39,10 @@ class Regions(Enum):
 class Locations(Enum):
     customers = [(0.11, 0.3), (0.31, 0.3), (0.51, 0.3), (0.71, 0.3), (0.91, 0.3)]
     ketchup = (0.02, 0.5)
+    mustard = (0.06, 0.5)
+    soda = (0.08, 0.85)
+    potato = (0.0, 0.85)
+    onion = (0.62, 0.85)
 
 
 class ImagePaths(Enum):
@@ -43,9 +50,19 @@ class ImagePaths(Enum):
     money = f"{image_path}/money.png"
     hotdog = f"{image_path}/hotdog.png"
     hotdog_ketchup = f"{image_path}/hotdog_ketchup.png"
+    soda = f"{image_path}/soda.png"
+    burger = f"{image_path}/burger.png"
+    burger_ketchup = f"{image_path}/burger_ketchup.png"
+    fries = f"{image_path}/fries.png"
+    cooked_patty_image_path = f"{image_path}/cooked_patty.png"
+    cooked_dog_image_path = f"{image_path}/cooked_dog.png"
 
 
 class ColorFilters(Enum):
     money = ((200, 200, 200), (204, 204, 204))
     hotdog = ((189, 90, 40), (249, 214, 126))
     hotdog_ketchup = ((253, 66, 19), (260, 70, 20))
+    burger = ((170, 70, 0), (255, 200, 100))
+    burger_ketchup = ((253, 66, 19), (260, 70, 20))
+    soda = ((208, 255, 14), (248, 255, 187))
+    fries = ((125, 21, 6), (232, 39, 13))

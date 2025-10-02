@@ -1,5 +1,5 @@
 from action import Action
-from constants import Regions, HotDog, DebugLevel
+from constants import Regions, HotDog, DebugLevel, ImagePaths
 import cv2
 
 
@@ -14,7 +14,7 @@ class Cook:
         If a cooked dog is found return the coordinates to it otherwise None
         """
         cooked_dog_coordinate = self.action.locate(
-            cv2.imread(HotDog.cooked_dog_image_path.value),
+            cv2.imread(ImagePaths.cooked_dog_image_path.value),
             self.action.takeGameScreenshot(),
             region=Regions.hotdog_grill.value,
             threshold=0.2,
