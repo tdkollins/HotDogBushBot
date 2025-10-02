@@ -1,35 +1,35 @@
-from constants import DebugLevel, Regions, ImagePaths, ColorFilters
+from constants import DebugLevel, Regions, ImagePaths, ColorFilters, Constants, Toppings
 from action import Action
 import cv2
 
 
 class Order:
-    def __init__(self, debug=DebugLevel.none):
+    def __init__(self, action: Action, debug=DebugLevel.none):
         self.debug = debug
-        self.orders = {
-            "customer1": [],
-            "customer2": [],
-            "customer3": [],
-            "customer4": [],
-            "customer5": [],
-        }
+        self.orders = {}
         self.customerRegions = Regions.customers_order.value
-        self.action = Action(debug=self.debug)
+        self.action = action
 
     def getOrders(self):
         """
-        Loop thru all customers and return a list of orders of each customer
+        Loop thru all customers and return a dict of orders for each customer
         """
         self.orders = {
-            "customer1": [],
-            "customer2": [],
-            "customer3": [],
-            "customer4": [],
-            "customer5": [],
+            0: {},
+            1: {},
+            2: {},
+            3: {},
+            4: {},
         }
+        self.action.takeGameScreenshot()
         self._locateHotdogs()
         self._locateSodasAndFries()
         self._locateBurgers()
+        if self.debug in (DebugLevel.normal, DebugLevel.verbose):
+            print("== Getting Orders: ==")
+            for o in self.orders:
+                print(f"customer #{o+1}'s order", self.orders[o])
+            print("======= END ========")
         return self.orders
 
     def _locateHotdogs(self):
@@ -58,11 +58,11 @@ class Order:
             ):
                 hasKetchup = True
 
-            self.orders[f"customer{i+1}"].append(
-                f"hotdog({'ketchup' if hasKetchup else '_'},"
-                f"{'mustard' if hasMustard else '_'},"
-                f"{'onion' if hasOnion else '_'})"
-            )
+            self.orders[i][Constants.hotdog.value] = {
+                Toppings.ketchup.value: hasKetchup,
+                Toppings.mustard.value: hasMustard,
+                Toppings.onion.value: hasOnion,
+            }
 
     def _locateBurgers(self):
         """
@@ -89,11 +89,11 @@ class Order:
             ):
                 hasKetchup = True
 
-            self.orders[f"customer{i+1}"].append(
-                f"burger({'ketchup' if hasKetchup else '_'},"
-                f"{'mustard' if hasMustard else '_'},"
-                f"{'onion' if hasOnion else '_'})"
-            )
+            self.orders[i][Constants.burger.value] = {
+                Toppings.ketchup.value: hasKetchup,
+                Toppings.mustard.value: hasMustard,
+                Toppings.onion.value: hasOnion,
+            }
 
     def _locateSodasAndFries(self):
         """
@@ -108,11 +108,11 @@ class Order:
                 region=c,
                 color_filter=(ColorFilters.soda.value),
             ):
-                self.orders[f"customer{i+1}"].append("soda")
+                self.orders[i][Constants.soda.value] = True
             if self.action.locate(
                 fries,
                 self.action.game_image,
                 region=c,
                 color_filter=(ColorFilters.fries.value),
             ):
-                self.orders[f"customer{i+1}"].append("fries")
+                self.orders[i][Constants.fries.value] = True

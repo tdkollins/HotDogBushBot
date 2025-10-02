@@ -1,5 +1,44 @@
+from cook import Cook
 from action import Action
-from constants import HotDog
+from constants import *
+from order import Order
+from server import Server
+from moneyCollector import MoneyCollector
+import keyboard
+import time
 
-action = Action("Adobe Flash Player 32")
-action.moveTo(HotDog.bun.value)
+tick = 0
+running = True
+action = Action(debug=DebugLevel.none)
+order = Order(action, debug=DebugLevel.none)
+cook = Cook(action, debug=DebugLevel.normal)
+server = Server(action, order, cook, debug=DebugLevel.verbose)
+money = MoneyCollector(action, debug=DebugLevel.none)
+
+cook.placeHotdog()
+cook.placeHotdogBuns()
+
+while running:
+    if tick > Constants.max_tick.value:
+        tick = 0
+
+    if tick % 5 == 0:
+        action.takeGameScreenshot()
+
+    if tick % 10 == 0:
+        cook.findCookedDog()
+
+    if tick % 20 == 0:
+        orders = order.getOrders()
+        server.updateServingQueue(orders)
+        server.attemptToFillOrder()
+
+    if tick % 30 == 0:
+        money.collectAllMoney()
+
+    if keyboard.is_pressed("q"):
+        print("Quitting!")
+        running = False
+
+    time.sleep(0.1)
+    tick += 1

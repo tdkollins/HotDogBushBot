@@ -11,6 +11,23 @@ class DebugLevel(Enum):
     none = "none"
 
 
+class Constants(Enum):
+    max_tick = 60
+    hotdog = "hotdog"
+    burger = "burger"
+    ketchup = "ketchup"
+    mustard = "mustard"
+    onion = "onion"
+    soda = "soda"
+    fries = "fries"
+
+
+class Toppings(Enum):
+    ketchup = "ketchup"
+    mustard = "mustard"
+    onion = "onion"
+
+
 class HotDog(Enum):
     raw_dog_location = (0.9, 0.85)
     bun_location = (0.35, 0.85)

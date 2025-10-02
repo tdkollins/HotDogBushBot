@@ -66,7 +66,7 @@ class Action:
     def clickInGameCoordinates(self, coordinates, click=True):
         x, y = coordinates
         ox, oy = x + self.game_x, y + self.game_y
-        if self.debug in (DebugLevel.normal, DebugLevel.verbose):
+        if self.debug == DebugLevel.verbose:
             print(f"Moving to absolute coordinates: {ox, oy}")
             print(f"Moving to game coordinates: {x, y}")
         ctypes.windll.user32.SetCursorPos(ox, oy)
@@ -85,7 +85,7 @@ class Action:
             raise ValueError(f"Relative coordinates should be between 0 to 1")
         rx = self.game_x + int(x * self.game_width)
         ry = self.game_y + int(y * self.game_height)
-        if self.debug in (DebugLevel.normal, DebugLevel.verbose):
+        if self.debug == DebugLevel.verbose:
             print(f"Moving to absolute coordinates: {rx, ry}")
             print(f"Moving to relative location: {x, y}")
         ctypes.windll.user32.SetCursorPos(rx, ry)
@@ -274,7 +274,8 @@ class Action:
         return cropped, (x0, y0, x1, y1)
 
     def takeGameScreenshot(self):
-        return self._getCroppedGame(self.takeScreenshot())[0]
+        self.game_image = self._getCroppedGame(self.takeScreenshot())[0]
+        return self.game_image
 
     def _showImage(self, image, name="image"):
         cv2.imshow(name, image)

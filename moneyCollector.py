@@ -4,9 +4,9 @@ import cv2
 
 
 class MoneyCollector:
-    def __init__(self, debug=DebugLevel.none):
+    def __init__(self, action: Action, debug=DebugLevel.none):
         self.debug = debug
-        self.action = Action(debug=self.debug)
+        self.action = action
 
     def collectMoney(self):
         money_coordinate = self._findMoney()

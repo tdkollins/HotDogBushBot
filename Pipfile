@@ -7,6 +7,7 @@ name = "pypi"
 opencv-python = "*"
 pywin32 = "*"
 mss = "*"
+keyboard = "*"
 
 [dev-packages]
 
