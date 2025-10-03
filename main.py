@@ -17,6 +17,7 @@ money = MoneyCollector(action, debug=DebugLevel.none)
 
 cook.placeHotdog()
 cook.placeHotdogBuns()
+cook.fryFries()
 
 while running:
     if tick > Constants.max_tick.value:
@@ -35,6 +36,9 @@ while running:
 
     if tick % 30 == 0:
         money.collectAllMoney()
+
+    if tick == 60:
+        cook.fryFries()
 
     if keyboard.is_pressed("q"):
         print("Quitting!")

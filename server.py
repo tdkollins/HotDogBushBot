@@ -4,7 +4,6 @@ from action import Action
 from order import Order
 from cook import Cook
 from logger import Logger
-import time
 
 
 class Server:
@@ -58,6 +57,10 @@ class Server:
                 self.log.verbose("Found soda attempting to serve soda.")
                 self._serveSoda(customer_num)
                 removal.append((customer_num, Constants.soda.value))
+            if food_item == Constants.fries.value:
+                if self._attemptToServeFries(customer_num):
+                    self.log.verbose("Found fries attempting to serve fries")
+                    removal.append((customer_num, Constants.fries.value))
 
         for r in removal:
             self._removeFoodItemFromQueue(r[0], r[1])
@@ -114,9 +117,23 @@ class Server:
         self.action.clickInGameRelative(Locations.soda.value)
         self.action.clickInGameRelative(Locations.customers.value[customer_num])
 
+    def _attemptToServeFries(self, customer_num) -> bool:
+        found = self.action.locate(
+            ImagePaths.fries.value,
+            self.action.takeGameScreenshot(),
+            region=Regions.fries.value,
+            color_filter=(ColorFilters.fries.value),
+        )
+        if found:
+            self.action.clickInGameCoordinates(found)
+            self.action.clickInGameRelative(Locations.customers.value[customer_num])
+            return True
+        else:
+            return False
+
     def _removeFoodItemFromQueue(self, cus_num, food_item, queue_index=0):
         self.log.verbose(f"Serving queue: {self.serving_queue}")
-        self.log.print(f"Removing {food_item} from customer ${cus_num+1} ticket")
+        self.log.print(f"Removing {food_item} from customer #{cus_num+1} ticket")
         del self.serving_queue[queue_index][cus_num][food_item]
         if self.serving_queue[queue_index][cus_num] == {}:
             self.serving_queue.popleft()

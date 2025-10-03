@@ -1,12 +1,15 @@
 from action import Action
 from constants import *
+from logger import Logger
 import cv2
 
 
 class Cook:
     def __init__(self, action: Action, debug=DebugLevel.normal):
+        self.log = Logger("Cook", debug)
         self.debug = debug
         self.action = action
+
         self.hotdog_bun_prep = [None, None, None]
 
     def findCookedDog(self):
@@ -65,6 +68,10 @@ class Cook:
             }
             if self.debug in (DebugLevel.normal, DebugLevel.verbose):
                 print(self.hotdog_bun_prep)
+
+    def fryFries(self):
+        self.action.clickInGameRelative(Locations.potato.value)
+        self.log.print("Frying fries")
 
     def getHotdogPrepTable(self):
         print("Hotdog prep table:", self.hotdog_bun_prep)

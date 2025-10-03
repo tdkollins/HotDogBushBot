@@ -117,7 +117,7 @@ class Action:
         threshold=0.5,
         region=None,
         color_filter=None,
-        return_source_coordinate=False,
+        return_source_coordinate=True,
     ):
         """
         Returns the coordinate of the first found match of either the source image or the region.
@@ -161,6 +161,9 @@ class Action:
             if tw > sw:
                 template_img = cv2.resize(template_img, (sw, int(sw / t_ratio)))
             return template_img
+
+        if type(template_image) is str:
+            template_image = cv2.imread(template_image)
 
         th, tw = template_image.shape[:2]
         sh, sw = source_image.shape[:2]

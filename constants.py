@@ -51,6 +51,7 @@ class Regions(Enum):
     pan1 = ()
     pan2 = ()
     money_counter = (0, 0.46, 1, 0.53)
+    fries = (0.1, 0.65, 0.27, 0.8)
 
 
 class Locations(Enum):
@@ -58,7 +59,7 @@ class Locations(Enum):
     ketchup = (0.02, 0.5)
     mustard = (0.06, 0.5)
     soda = (0.08, 0.85)
-    potato = (0.0, 0.85)
+    potato = (0.12, 0.85)
     onion = (0.62, 0.85)
 
 
