@@ -53,6 +53,10 @@ class Server:
                 self.log.verbose("Found hotdog attempting to serve hotdog.")
                 if self._attemptToServeHotdog(customer_num, details):
                     removal.append((customer_num, Constants.hotdog.value))
+            if food_item == Constants.burger.value:
+                self.log.verbose("Found burger attempting to serve burger.")
+                if self._attemptToServeBurger(customer_num, details):
+                    removal.append((customer_num, Constants.burger.value))
             if food_item == Constants.soda.value:
                 self.log.verbose("Found soda attempting to serve soda.")
                 self._serveSoda(customer_num)
@@ -110,7 +114,55 @@ class Server:
         else:
             self.log.verbose("Failed to serve hotdog. Moving on for now.")
             return False
-        self.log.verbose("Succesfully served hotdog. Removing from queue.")
+        self.log.verbose("Succesfully served hotdog.")
+        return True
+
+    def _attemptToServeBurger(self, customer_num, toppings):
+        # Check for avaiable plain burger
+        burger_index = next(
+            (
+                i
+                for i, b in enumerate(self.cook.getBurgerPrepTable())
+                if b
+                == {
+                    Constants.burger.value: {
+                        Toppings.ketchup.value: False,
+                        Toppings.mustard.value: False,
+                        Toppings.onion.value: False,
+                    }
+                }
+            ),
+            -1,
+        )
+
+        # If found apply toppings and serve
+        if burger_index >= 0:
+            # Ketchup topper
+            if toppings[Toppings.ketchup.value]:
+                self.action.clickInGameRelative(Locations.ketchup.value)
+                self.action.clickInGameRelative(
+                    Burger.bun_prep_locations.value[burger_index]
+                )
+
+            # Serve
+            self.action.clickInGameRelative(
+                Burger.bun_prep_locations.value[burger_index]
+            )
+            self.action.clickInGameRelative(Locations.customers.value[customer_num])
+
+            # Remove burger from prep table
+            self.cook.removeBurgerFromPrepTable(burger_index)
+            self.log.verbose(
+                f"Removing from hotdog prep table: {self.cook.getBurgerPrepTable()}"
+            )
+
+            # Cook new burger
+            if self.cook.placeBurgerBuns(1):
+                self.cook.placePatty(1)
+        else:
+            self.log.verbose("Failed to serve burger. Moving on for now.")
+            return False
+        self.log.verbose("Succesfully served burger.")
         return True
 
     def _serveSoda(self, customer_num):

@@ -11,12 +11,15 @@ tick = 0
 running = True
 action = Action(debug=DebugLevel.none)
 order = Order(action, debug=DebugLevel.none)
-cook = Cook(action, debug=DebugLevel.normal)
+cook = Cook(action, debug=DebugLevel.none)
 server = Server(action, order, cook, debug=DebugLevel.verbose)
 money = MoneyCollector(action, debug=DebugLevel.none)
 
-cook.placeHotdog()
-cook.placeHotdogBuns()
+
+cook.placeHotdog(3)
+cook.placeHotdogBuns(3)
+cook.placePatty(3)
+cook.placeBurgerBuns(3)
 cook.fryFries()
 
 while running:
@@ -25,9 +28,8 @@ while running:
 
     if tick % 5 == 0:
         action.takeGameScreenshot()
-
-    if tick % 10 == 0:
         cook.findCookedDog()
+        cook.findCookedPatty()
 
     if tick % 20 == 0:
         orders = order.getOrders()

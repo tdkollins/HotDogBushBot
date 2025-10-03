@@ -37,6 +37,9 @@ class HotDog(Enum):
 
 class Burger(Enum):
     raw_patty_location = (0.75, 0.85)
+    bun_location = (0.5, 0.85)
+    bun_prep_locations = [(0.58, 0.54), (0.55, 0.62), (0.53, 0.72)]
+    cooked_patty_rgbs = ((150, 100, 50), (182, 120, 80))
 
 
 class Regions(Enum):
@@ -48,6 +51,7 @@ class Regions(Enum):
         (0.8, 0, 1, 0.2),
     ]
     hotdog_grill = (0.82, 0.53, 0.99, 0.78)
+    patty_grill = (0.7, 0.5, 0.88, 0.8)
     pan1 = ()
     pan2 = ()
     money_counter = (0, 0.46, 1, 0.53)
