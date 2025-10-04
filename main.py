@@ -26,20 +26,20 @@ while running:
     if tick > Constants.max_tick.value:
         tick = 0
 
-    if tick % 5 == 0:
+    if tick % 2 == 0:
         action.takeGameScreenshot()
         cook.findCookedDog()
         cook.findCookedPatty()
 
-    if tick % 20 == 0:
+    if tick % 5 == 0:
         orders = order.getOrders()
         server.updateServingQueue(orders)
         server.attemptToFillOrder()
 
-    if tick % 30 == 0:
+    if tick % 10 == 0:
         money.collectAllMoney()
 
-    if tick == 60:
+    if tick % 30 == 0:
         cook.fryFries()
 
     if keyboard.is_pressed("q"):

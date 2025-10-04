@@ -1,4 +1,5 @@
 from constants import BotConstants, DebugLevel
+from logger import Logger
 import cv2
 import numpy as np
 import mss
@@ -15,6 +16,7 @@ class Action:
         ratio=0.7,
         debug=DebugLevel.none,
     ):
+        self.log = Logger("Action", debug)
         self.debug = debug
         self.ratio = ratio
         self.window_title = window_title
@@ -55,10 +57,9 @@ class Action:
         self.game_width = coordinates[2] - coordinates[0]
         self.game_height = coordinates[3] - coordinates[1]
 
-        if self.debug in (DebugLevel.normal, DebugLevel.verbose):
-            print(
-                f"Client area position: ({self.x}, {self.y}), size: ({self.width}, {self.height})"
-            )
+        self.log.print(
+            f"Client area position: ({self.x}, {self.y}), size: ({self.width}, {self.height})"
+        )
         if self.debug == DebugLevel.verbose:
             self._showImage(self.screenshot, "screenshot")
             self._showImage(self.game_image, "game_image")
@@ -93,10 +94,18 @@ class Action:
         if click:
             ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)
             ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)
-            if self.debug in (DebugLevel.normal, DebugLevel.verbose):
-                print(
-                    f"Clicked. Game coordinates: {x, y}. Absolute coordinates: {rx, ry}"
+            self.log.print(
+                f"Clicked. Game coordinates: {x, y}. Absolute coordinates: {rx, ry}"
+            )
+            if self.debug == DebugLevel.verbose:
+                cv2.circle(
+                    self.game_image,
+                    (int(x * self.game_width), int(y * self.game_height)),
+                    radius=5,
+                    color=(0, 255, 0),
+                    thickness=-1,
                 )
+                self._showImage(self.game_image)
 
     def takeScreenshot(self):
         x, y, w, h = self.x, self.y, self.width, self.height

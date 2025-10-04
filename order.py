@@ -23,7 +23,7 @@ class Order:
         }
         self.action.takeGameScreenshot()
         self._locateHotdogs()
-        self._locateSodasAndFries()
+        self._locateFriesAndDrinks()
         self._locateBurgers()
         if self.debug in (DebugLevel.normal, DebugLevel.verbose):
             print("== Getting Orders: ==")
@@ -95,12 +95,14 @@ class Order:
                 Toppings.onion.value: hasOnion,
             }
 
-    def _locateSodasAndFries(self):
+    def _locateFriesAndDrinks(self):
         """
-        Function for finding soda orders
+        Function for finding fries and drinks orders
         """
         soda = cv2.imread(ImagePaths.soda.value)
+        cola = cv2.imread(ImagePaths.cola.value)
         fries = cv2.imread(ImagePaths.fries.value)
+
         for i, c in enumerate(self.customerRegions):
             if self.action.locate(
                 soda,
@@ -109,6 +111,13 @@ class Order:
                 color_filter=(ColorFilters.soda.value),
             ):
                 self.orders[i][Constants.soda.value] = True
+            if self.action.locate(
+                cola,
+                self.action.game_image,
+                region=c,
+                color_filter=(ColorFilters.cola.value),
+            ):
+                self.orders[i][Constants.cola.value] = True
             if self.action.locate(
                 fries,
                 self.action.game_image,

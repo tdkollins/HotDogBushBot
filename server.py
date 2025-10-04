@@ -61,6 +61,10 @@ class Server:
                 self.log.verbose("Found soda attempting to serve soda.")
                 self._serveSoda(customer_num)
                 removal.append((customer_num, Constants.soda.value))
+            if food_item == Constants.cola.value:
+                self.log.verbose("Found cola attempting to serve cola.")
+                self._serveCola(customer_num)
+                removal.append((customer_num, Constants.cola.value))
             if food_item == Constants.fries.value:
                 if self._attemptToServeFries(customer_num):
                     self.log.verbose("Found fries attempting to serve fries")
@@ -167,6 +171,10 @@ class Server:
 
     def _serveSoda(self, customer_num):
         self.action.clickInGameRelative(Locations.soda.value)
+        self.action.clickInGameRelative(Locations.customers.value[customer_num])
+
+    def _serveCola(self, customer_num):
+        self.action.clickInGameRelative(Locations.cola.value)
         self.action.clickInGameRelative(Locations.customers.value[customer_num])
 
     def _attemptToServeFries(self, customer_num) -> bool:
