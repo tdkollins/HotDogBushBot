@@ -65,7 +65,7 @@ class Locations(Enum):
     mustard = (0.06, 0.5)
     soda = (0.08, 0.85)
     cola = (0.03, 0.85)
-    potato = (0.12, 0.85)
+    potato = (0.15, 0.85)
     onion = (0.62, 0.85)
 
 
@@ -74,6 +74,7 @@ class ImagePaths(Enum):
     money = f"{image_path}/money.png"
     hotdog = f"{image_path}/hotdog.png"
     hotdog_ketchup = f"{image_path}/hotdog_ketchup.png"
+    hotdog_mustard = f"{image_path}/hotdog_mustard.png"
     soda = f"{image_path}/soda.png"
     cola = f"{image_path}/cola.png"
     burger = f"{image_path}/burger.png"
@@ -87,6 +88,7 @@ class ColorFilters(Enum):
     money = ((200, 200, 200), (204, 204, 204))
     hotdog = ((189, 90, 40), (249, 214, 126))
     hotdog_ketchup = ((253, 66, 19), (260, 70, 20))
+    hotdog_mustard = ((220, 180, 0), (260, 230, 60))
     burger = ((170, 70, 0), (255, 200, 100))
     burger_ketchup = ((253, 66, 19), (260, 70, 20))
     soda = ((208, 255, 14), (248, 255, 187))

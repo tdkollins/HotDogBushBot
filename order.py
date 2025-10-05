@@ -38,6 +38,7 @@ class Order:
         """
         hotdog = cv2.imread(ImagePaths.hotdog.value)
         ketchup = cv2.imread(ImagePaths.hotdog_ketchup.value)
+        mustard = cv2.imread(ImagePaths.hotdog_mustard.value)
 
         for i, c in enumerate(self.customerRegions):
             hasKetchup, hasMustard, hasOnion = False, False, False
@@ -57,6 +58,15 @@ class Order:
                 color_filter=(ColorFilters.hotdog_ketchup.value),
             ):
                 hasKetchup = True
+
+            # Check for mustard
+            if self.action.locate(
+                mustard,
+                self.action.game_image,
+                region=c,
+                color_filter=(ColorFilters.hotdog_mustard.value),
+            ):
+                hasMustard = True
 
             self.orders[i][Constants.hotdog.value] = {
                 Toppings.ketchup.value: hasKetchup,

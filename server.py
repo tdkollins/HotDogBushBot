@@ -100,6 +100,13 @@ class Server:
                     HotDog.bun_prep_locations.value[hotdog_index]
                 )
 
+            # Mustard topper
+            if toppings[Toppings.mustard.value]:
+                self.action.clickInGameRelative(Locations.mustard.value)
+                self.action.clickInGameRelative(
+                    HotDog.bun_prep_locations.value[hotdog_index]
+                )
+
             # Serve
             self.action.clickInGameRelative(
                 HotDog.bun_prep_locations.value[hotdog_index]
