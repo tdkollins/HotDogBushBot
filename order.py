@@ -39,6 +39,7 @@ class Order:
         hotdog = cv2.imread(ImagePaths.hotdog.value)
         ketchup = cv2.imread(ImagePaths.hotdog_ketchup.value)
         mustard = cv2.imread(ImagePaths.hotdog_mustard.value)
+        onion = cv2.imread(ImagePaths.hotdog_onion.value)
 
         for i, c in enumerate(self.customerRegions):
             hasKetchup, hasMustard, hasOnion = False, False, False
@@ -68,6 +69,15 @@ class Order:
             ):
                 hasMustard = True
 
+            # Check for onion
+            if self.action.locate(
+                onion,
+                self.action.game_image,
+                region=c,
+                color_filter=(ColorFilters.hotdog_onion.value),
+            ):
+                hasOnion = True
+
             self.orders[i][Constants.hotdog.value] = {
                 Toppings.ketchup.value: hasKetchup,
                 Toppings.mustard.value: hasMustard,
@@ -79,7 +89,9 @@ class Order:
         Function for determining the if there's a hotdog order and what type
         """
         burger = cv2.imread(ImagePaths.burger.value)
-        burger_ketchup = cv2.imread(ImagePaths.burger_ketchup.value)
+        ketchup = cv2.imread(ImagePaths.burger_ketchup.value)
+        mustard = cv2.imread(ImagePaths.burger_mustard.value)
+        onion = cv2.imread(ImagePaths.burger_onion.value)
 
         for i, c in enumerate(self.customerRegions):
             hasKetchup, hasMustard, hasOnion = False, False, False
@@ -92,12 +104,30 @@ class Order:
                 continue
             # Check for ketchup
             if self.action.locate(
-                burger_ketchup,
+                ketchup,
                 self.action.game_image,
                 region=c,
                 color_filter=(ColorFilters.burger_ketchup.value),
             ):
                 hasKetchup = True
+
+            # Check for mustard
+            if self.action.locate(
+                mustard,
+                self.action.game_image,
+                region=c,
+                color_filter=(ColorFilters.hotdog_mustard.value),
+            ):
+                hasMustard = True
+
+            # Check for onion
+            if self.action.locate(
+                onion,
+                self.action.game_image,
+                region=c,
+                color_filter=(ColorFilters.burger_onion.value),
+            ):
+                hasOnion = True
 
             self.orders[i][Constants.burger.value] = {
                 Toppings.ketchup.value: hasKetchup,

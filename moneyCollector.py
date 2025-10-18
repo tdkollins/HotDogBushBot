@@ -17,6 +17,7 @@ class MoneyCollector:
         if self.debug in (DebugLevel.normal, DebugLevel.verbose):
             print("Collecting all money")
         money_coordinate = self._findMoney()
+        # TODO: Should break loop early if too many attempts to grab money
         while money_coordinate:
             if self.debug in (DebugLevel.normal, DebugLevel.verbose):
                 print(f"Ooo! Collecting money at {money_coordinate}.")

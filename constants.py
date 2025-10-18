@@ -43,6 +43,13 @@ class Burger(Enum):
     cooked_patty_rgbs = ((150, 100, 50), (182, 120, 80))
 
 
+class Onion(Enum):
+    raw_onion_location = (0.62, 0.85)
+    pan_top_location = (0.67, 0.58)
+    pan_bottom_location = (0.63, 0.71)
+    cooked_onion_rgbs = ((255, 238, 251), (255, 240, 255))
+
+
 class Regions(Enum):
     customers_order = [
         (0, 0, 0.2, 0.2),
@@ -53,8 +60,7 @@ class Regions(Enum):
     ]
     hotdog_grill = (0.82, 0.53, 0.99, 0.78)
     patty_grill = (0.7, 0.5, 0.88, 0.8)
-    pan1 = ()
-    pan2 = ()
+    onion_pans = (0.57, 0.52, 0.73, 0.77)
     money_counter = (0, 0.46, 1, 0.53)
     fries = (0.1, 0.65, 0.27, 0.8)
 
@@ -66,7 +72,7 @@ class Locations(Enum):
     soda = (0.08, 0.85)
     cola = (0.03, 0.85)
     potato = (0.15, 0.85)
-    onion = (0.62, 0.85)
+    trash = (0.05, 0.75)
 
 
 class ImagePaths(Enum):
@@ -75,13 +81,17 @@ class ImagePaths(Enum):
     hotdog = f"{image_path}/hotdog.png"
     hotdog_ketchup = f"{image_path}/hotdog_ketchup.png"
     hotdog_mustard = f"{image_path}/hotdog_mustard.png"
+    hotdog_onion = f"{image_path}/hotdog_onion.png"
     soda = f"{image_path}/soda.png"
     cola = f"{image_path}/cola.png"
     burger = f"{image_path}/burger.png"
     burger_ketchup = f"{image_path}/burger_ketchup.png"
+    burger_mustard = f"{image_path}/burger_mustard.png"
+    burger_onion = f"{image_path}/burger_onion.png"
     fries = f"{image_path}/fries.png"
     cooked_patty_image_path = f"{image_path}/cooked_patty.png"
     cooked_dog_image_path = f"{image_path}/cooked_dog.png"
+    cooked_onion = f"{image_path}/cooked_onion.png"
 
 
 class ColorFilters(Enum):
@@ -89,8 +99,11 @@ class ColorFilters(Enum):
     hotdog = ((189, 90, 40), (249, 214, 126))
     hotdog_ketchup = ((253, 66, 19), (260, 70, 20))
     hotdog_mustard = ((220, 180, 0), (260, 230, 60))
+    hotdog_onion = ((214, 189, 207), (233, 218, 227))
     burger = ((170, 70, 0), (255, 200, 100))
     burger_ketchup = ((253, 66, 19), (260, 70, 20))
+    burger_mustard = ((220, 180, 0), (260, 230, 60))
+    burger_onion = ((255, 231, 249), (255, 235, 255))
     soda = ((208, 255, 14), (248, 255, 187))
     cola = ((75, 11, 0), (153, 51, 0))
     fries = ((125, 21, 6), (232, 39, 13))

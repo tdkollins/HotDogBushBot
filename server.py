@@ -84,7 +84,7 @@ class Server:
                     Constants.hotdog.value: {
                         Toppings.ketchup.value: False,
                         Toppings.mustard.value: False,
-                        Toppings.onion.value: False,
+                        Toppings.onion.value: toppings[Toppings.onion.value],
                     }
                 }
             ),
@@ -123,7 +123,7 @@ class Server:
             if self.cook.placeHotdogBuns(1):
                 self.cook.placeHotdog(1)
         else:
-            self.log.verbose("Failed to serve hotdog. Moving on for now.")
+            self.log.verbose("Failed to serve hotdog.")
             return False
         self.log.verbose("Succesfully served hotdog.")
         return True
@@ -139,7 +139,7 @@ class Server:
                     Constants.burger.value: {
                         Toppings.ketchup.value: False,
                         Toppings.mustard.value: False,
-                        Toppings.onion.value: False,
+                        Toppings.onion.value: toppings[Toppings.onion.value],
                     }
                 }
             ),
@@ -151,6 +151,13 @@ class Server:
             # Ketchup topper
             if toppings[Toppings.ketchup.value]:
                 self.action.clickInGameRelative(Locations.ketchup.value)
+                self.action.clickInGameRelative(
+                    Burger.bun_prep_locations.value[burger_index]
+                )
+
+            # Mustard topper
+            if toppings[Toppings.mustard.value]:
+                self.action.clickInGameRelative(Locations.mustard.value)
                 self.action.clickInGameRelative(
                     Burger.bun_prep_locations.value[burger_index]
                 )
@@ -171,7 +178,7 @@ class Server:
             if self.cook.placeBurgerBuns(1):
                 self.cook.placePatty(1)
         else:
-            self.log.verbose("Failed to serve burger. Moving on for now.")
+            self.log.verbose("Failed to serve burger.")
             return False
         self.log.verbose("Succesfully served burger.")
         return True
