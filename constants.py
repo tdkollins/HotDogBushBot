@@ -1,5 +1,16 @@
 from enum import Enum
 
+# My general question for this file is whether or not most of these need to be in its own dedicated constants file.
+# E.g. A lot of the below seems like buisness logic that should be self contained to its own relevant class, unless its truly used in multiple locations.
+# In an actual well maintained project, this file would likely be a nightmare to maintain.
+# Its too general and would be touched by many teams working on different things, and is an introduction to a huge upstream dependency chain for no good reason.
+# Additionally, if this file ever broke, it would effect many parts of the codebase which all import from this file.
+
+# enums are generally capitalized in their naming:
+# e.g. class DebugLevel(Enum):
+#        VERBOSE = "verbose"
+#        NORMAL = "normal"
+#        NONE = "none"
 
 class BotConstants(Enum):
     game_window_title = "Adobe Flash Player 32"
@@ -11,6 +22,7 @@ class DebugLevel(Enum):
     none = "none"
 
 
+# constants doesn't seem to describe this class very well.
 class Constants(Enum):
     max_tick = 60
     hotdog = "hotdog"

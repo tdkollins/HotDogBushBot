@@ -1,5 +1,7 @@
 from constants import DebugLevel
 
+# Why create your own custom logger class over using an industry standard logger?
+
 
 class Logger:
     def __init__(self, class_name, debug_level: DebugLevel):

@@ -8,14 +8,39 @@ import ctypes
 import win32gui
 import time
 
+# Nit: Industry standard import ordering is:
+# 1. Standard library imports
+# 2. Third party imports
+# 3. Local application/library imports
+# e.g.
+
+# import numpy as np
+# import cv2
+# import mss
+# import pygetwindow as gw
+# import ctypes
+# import win32gui
+
+# from constants import BotConstants, DebugLevel
+# from logger import Logger
+
 
 class Action:
+    # Classes should have docstrings explaining what they do.
     def __init__(
         self,
         window_title=BotConstants.game_window_title.value,
         ratio=0.7,
         debug=DebugLevel.none,
     ):
+        # recommend avoiding any logic in the constructor other than assignment and initialization.
+        # Any additional calculations can be tossed to a setup function.
+        # e.g. self.left, self.top, self.width, self.height = self._get_dimensions()
+
+        # Generally, it should be really easy to look at an init function and understand what variables its storing.
+
+        # Not 100% sure on this, but python class instances dont generally store their own logger.
+        # Recommend googling some logging examples and best practices and following them.
         self.log = Logger("Action", debug)
         self.debug = debug
         self.ratio = ratio
@@ -57,6 +82,10 @@ class Action:
         self.game_width = coordinates[2] - coordinates[0]
         self.game_height = coordinates[3] - coordinates[1]
 
+        # This is a non-standard way of logging. Generally, we should use log.<level>(<message>).
+        # Logging will only print up until the log level that its configured to.
+        # This lets you do things such as log.debug(<message>), where the message is only printed if you configure your logger to debug mode when its initialized.
+        # Again recommned looking up some logging examples and best practices for python.
         self.log.print(
             f"Client area position: ({self.x}, {self.y}), size: ({self.width}, {self.height})"
         )
@@ -68,6 +97,7 @@ class Action:
         x, y = coordinates
         ox, oy = x + self.game_x, y + self.game_y
         if self.debug == DebugLevel.verbose:
+            # Logging is almost always preferred to print statements for production code.
             print(f"Moving to absolute coordinates: {ox, oy}")
             print(f"Moving to game coordinates: {x, y}")
         ctypes.windll.user32.SetCursorPos(ox, oy)
@@ -75,6 +105,8 @@ class Action:
         if click:
             ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)
             ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)
+            # example of above. A more standard way of doing this would just be doing self.log.debug(<message>),
+            # and the log level is configured at logger initialization time.
             if self.debug in (DebugLevel.normal, DebugLevel.verbose):
                 print(
                     f"Clicked. Game coordinates: {x, y}. Absolute coordinates: {ox, oy}"

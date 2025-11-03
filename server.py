@@ -7,6 +7,7 @@ from logger import Logger
 
 
 class Server:
+    # Nit: Server is a confusing name for a class due to its association with computing servers. Recommend something like "OrderProcessor" instead.
     def __init__(self, action: Action, order: Order, cook: Cook, debug=DebugLevel.none):
         self.log = Logger("Server", debug)
 

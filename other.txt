@@ -1,0 +1,7 @@
+# Other general notes:
+- this project is missing tests
+- Missing docstrings for modules/classes/functions
+  - Recommend also googling function docstring best practices. At the very least it should contain arguments, return values, and possible exceptions.
+- Your functions should specify explicit types for its arguments and values:
+def my_function(a: int, b: str) -> bool:j
+  .. some code
